@@ -1,0 +1,38 @@
+#ifndef VGA_H
+#define VGA_H
+
+#include <stdint.h>
+
+#define VGA_WIDTH  80
+#define VGA_HEIGHT 25
+
+typedef enum {
+    VGA_BLACK         = 0x0,
+    VGA_BLUE          = 0x1,
+    VGA_GREEN         = 0x2,
+    VGA_CYAN          = 0x3,
+    VGA_RED           = 0x4,
+    VGA_MAGENTA       = 0x5,
+    VGA_BROWN         = 0x6,
+    VGA_LIGHT_GRAY    = 0x7,
+    VGA_DARK_GRAY     = 0x8,
+    VGA_LIGHT_BLUE    = 0x9,
+    VGA_LIGHT_GREEN   = 0xA,
+    VGA_LIGHT_CYAN    = 0xB,
+    VGA_LIGHT_RED     = 0xC,
+    VGA_LIGHT_MAGENTA = 0xD,
+    VGA_YELLOW        = 0xE,
+    VGA_WHITE         = 0xF
+} vga_color_t;
+
+static inline uint8_t vga_entry_color(vga_color_t fg, vga_color_t bg) {
+    return (uint8_t)fg | ((uint8_t)bg << 4);
+}
+
+void vga_clear(uint8_t color);
+void vga_set_cursor(uint16_t row, uint16_t col);
+void vga_putc(char c, uint8_t color);
+void vga_print(const char *str, uint8_t color);
+void vga_print_hex32(uint32_t value, uint8_t color);
+
+#endif
