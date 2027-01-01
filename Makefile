@@ -28,8 +28,8 @@ all: $(BUILD)/SolariaOS.img $(BUILD)/SolariaOS.iso
 	cp $(BUILD)/SolariaOS.iso SolariaOS.iso
 
 # config/solaria.cfg is embedded into the kernel (needs python3)
-bootcfg.c: config/solaria.cfg tools/make_config.py
-	python3 tools/make_config.py config/solaria.cfg bootcfg.c
+bootcfg.c: config/solaria.cfg Tools/make_config.py
+	python3 Tools/make_config.py config/solaria.cfg bootcfg.c
 
 $(BUILD):
 	mkdir -p $(BUILD)
@@ -48,7 +48,7 @@ $(BUILD)/kernel.bin: $(BUILD)/kernel.elf
 
 # The boot sector needs to know how many sectors the kernel occupies.
 $(BUILD)/boot.bin: boot.asm $(BUILD)/kernel.bin
-	SECT=$$(( ($$(stat -c %s $(BUILD)/kernel.bin) + 511) / 512 )); \
+	SECT=$$(( ($$(wc -c < $(BUILD)/kernel.bin) + 511) / 512 )); \
 	$(AS) --32 --defsym KERNEL_SECTORS=$$SECT -o $(BUILD)/boot.o boot.asm && \
 	$(LD) -m elf_i386 -Ttext 0x7C00 --oformat binary -o $(BUILD)/boot.bin $(BUILD)/boot.o
 
@@ -58,8 +58,8 @@ $(BUILD)/SolariaOS.img: $(BUILD)/boot.bin $(BUILD)/kernel.bin
 	truncate -s 1474560 $@
 
 # Bootable ISO (El Torito, floppy emulation) that also carries the isolinux/grub configs
-$(BUILD)/SolariaOS.iso: $(BUILD)/SolariaOS.img config/isolinux.cfg config/grub.cfg tools/make_iso.py
-	python3 tools/make_iso.py $(BUILD)/SolariaOS.img $@ \
+$(BUILD)/SolariaOS.iso: $(BUILD)/SolariaOS.img config/isolinux.cfg config/grub.cfg config/solaria.cfg Tools/make_iso.py
+	python3 Tools/make_iso.py $(BUILD)/SolariaOS.img $@ \
 	    BOOT/GRUB/GRUB.CFG=config/grub.cfg ISOLINUX/ISOLINUX.CFG=config/isolinux.cfg \
 	    BOOT/SOLARIA.CFG=config/solaria.cfg
 
